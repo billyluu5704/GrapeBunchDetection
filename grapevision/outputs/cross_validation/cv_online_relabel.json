@@ -1,0 +1,177 @@
+{
+  "name": "cv_online",
+  "start_weights": "runs/online_ft/weights/best.pt",
+  "settings": {
+    "sahi": true,
+    "imgsz": 1280,
+    "conf_floor": 0.05,
+    "postprocess": "NMM",
+    "match_threshold": 0.5,
+    "match_metric": "IOS",
+    "tile_size": 640,
+    "tile_overlap": 0.25
+  },
+  "objective": "f1",
+  "folds": 4,
+  "seed": 42,
+  "pooled_test": {
+    "count": {
+      "n": 22,
+      "mae": 4.954545454545454,
+      "rmse": 6.5539717312897725,
+      "bias": -0.3181818181818182,
+      "exact_pct": 4.545454545454546,
+      "within1_pct": 13.636363636363635,
+      "total_true": 982.0,
+      "total_pred": 975.0
+    },
+    "mae_ci95": [
+      3.3181818181818183,
+      6.954545454545454
+    ],
+    "count_accuracy_total": 0.9928716904276986,
+    "count_accuracy_per_image": 0.8890020366598778,
+    "boxes": {
+      "tp": 716,
+      "fp": 259,
+      "fn": 266,
+      "precision": 0.7343589743589743,
+      "recall": 0.7291242362525459,
+      "f1": 0.7317322432294328
+    }
+  },
+  "per_fold": [
+    {
+      "fold": 0,
+      "test_sections": [
+        "row5__Section3",
+        "row7__Section4"
+      ],
+      "weights": "/home2/luudh/luudh/MyFile/senior_design/GrapeBunchDetection/grapevision/runs/cv_online_fold0/weights/best.pt",
+      "threshold": 0.55,
+      "count": {
+        "n": 5,
+        "mae": 6.4,
+        "rmse": 7.155417527999327,
+        "bias": -6.4,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 190.0,
+        "total_pred": 158.0
+      },
+      "mae_ci95": [
+        3.6,
+        9.2
+      ],
+      "count_accuracy_total": 0.8315789473684211,
+      "count_accuracy_per_image": 0.8315789473684211,
+      "boxes": {
+        "tp": 120,
+        "fp": 38,
+        "fn": 70,
+        "precision": 0.759493670886076,
+        "recall": 0.631578947368421,
+        "f1": 0.689655172413793
+      }
+    },
+    {
+      "fold": 1,
+      "test_sections": [
+        "row5__Section2",
+        "row7__Section3"
+      ],
+      "weights": "/home2/luudh/luudh/MyFile/senior_design/GrapeBunchDetection/grapevision/runs/cv_online_fold1/weights/best.pt",
+      "threshold": 0.55,
+      "count": {
+        "n": 6,
+        "mae": 2.6666666666666665,
+        "rmse": 2.943920288775949,
+        "bias": 2.3333333333333335,
+        "exact_pct": 0.0,
+        "within1_pct": 16.666666666666664,
+        "total_true": 295.0,
+        "total_pred": 309.0
+      },
+      "mae_ci95": [
+        1.6666666666666667,
+        3.6666666666666665
+      ],
+      "count_accuracy_total": 0.9525423728813559,
+      "count_accuracy_per_image": 0.9457627118644067,
+      "boxes": {
+        "tp": 227,
+        "fp": 82,
+        "fn": 68,
+        "precision": 0.7346278317152104,
+        "recall": 0.7694915254237288,
+        "f1": 0.7516556291390729
+      }
+    },
+    {
+      "fold": 2,
+      "test_sections": [
+        "row5__Section4",
+        "row7__Section1"
+      ],
+      "weights": "/home2/luudh/luudh/MyFile/senior_design/GrapeBunchDetection/grapevision/runs/cv_online_fold2/weights/best.pt",
+      "threshold": 0.3,
+      "count": {
+        "n": 6,
+        "mae": 5.333333333333333,
+        "rmse": 8.103497187428813,
+        "bias": 5.0,
+        "exact_pct": 16.666666666666664,
+        "within1_pct": 33.33333333333333,
+        "total_true": 230.0,
+        "total_pred": 260.0
+      },
+      "mae_ci95": [
+        1.5,
+        11.166666666666666
+      ],
+      "count_accuracy_total": 0.8695652173913043,
+      "count_accuracy_per_image": 0.8608695652173913,
+      "boxes": {
+        "tp": 177,
+        "fp": 83,
+        "fn": 53,
+        "precision": 0.6807692307692308,
+        "recall": 0.7695652173913043,
+        "f1": 0.7224489795918367
+      }
+    },
+    {
+      "fold": 3,
+      "test_sections": [
+        "row5__Section1",
+        "row7__Section2"
+      ],
+      "weights": "/home2/luudh/luudh/MyFile/senior_design/GrapeBunchDetection/grapevision/runs/cv_online_fold3/weights/best.pt",
+      "threshold": 0.55,
+      "count": {
+        "n": 5,
+        "mae": 5.8,
+        "rmse": 6.971370023173351,
+        "bias": -3.8,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 267.0,
+        "total_pred": 248.0
+      },
+      "mae_ci95": [
+        3.0,
+        9.4
+      ],
+      "count_accuracy_total": 0.9288389513108615,
+      "count_accuracy_per_image": 0.8913857677902621,
+      "boxes": {
+        "tp": 192,
+        "fp": 56,
+        "fn": 75,
+        "precision": 0.7741935483870968,
+        "recall": 0.7191011235955056,
+        "f1": 0.7456310679611651
+      }
+    }
+  ]
+}

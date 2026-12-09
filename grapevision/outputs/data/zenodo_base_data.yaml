@@ -1,0 +1,6 @@
+path: /home2/luudh/luudh/MyFile/senior_design/GrapeBunchDetection/GrapevineBunchDetection
+train: train/images
+val: val/images
+test: test/images
+nc: 1
+names: ['bunch']

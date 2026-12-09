@@ -1,9 +1,14 @@
-"""Plot detection confusion matrices (TP / FN / FP at IoU >= 0.5) for the single-split farm evaluations.
+"""Plots detection confusion matrices for the single-split farm evaluations.
 
-.venv/bin/python scripts/plot_confusion.py        # from grapevision/
+The matrices show TP, FN and FP at IoU >= 0.5. Detection has no true
+negatives, so that cell is marked n/a.
 
-Reads outputs/eval/<run>.json (written by eval_counts.py) and writes outputs/figures/confusion_matrix_farm.png.
-Detection has no true negatives, so that cell is marked n/a.
+Usage (from grapevision/):
+
+    .venv/bin/python scripts/plot_confusion.py
+
+Reads outputs/eval/<run>.json (written by eval_counts.py) and writes
+outputs/figures/confusion_matrix_farm.png.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ RUNS = [
 
 
 def main() -> None:
+    """Draws one matrix per run and saves the figure."""
     out_dir = resolve_path(load_config()["paths"]["output_dir"])
     fig, axes = plt.subplots(1, len(RUNS), figsize=(4 * len(RUNS), 4.2))
     for ax, (key, title) in zip(axes, RUNS, strict=True):
@@ -38,18 +44,37 @@ def main() -> None:
         for i in range(2):
             for j in range(2):
                 if (i, j) == (1, 1):
-                    ax.text(j, i, "TN\n(n/a)", ha="center", va="center", color="gray")
+                    ax.text(
+                        j,
+                        i,
+                        "TN\n(n/a)",
+                        ha="center",
+                        va="center",
+                        color="gray",
+                    )
                 else:
                     v = int(cells[i, j])
-                    ax.text(j, i, str(v), ha="center", va="center", fontsize=16,
-                            color="white" if v > 0.55 * vmax else "black")
+                    ax.text(
+                        j,
+                        i,
+                        str(v),
+                        ha="center",
+                        va="center",
+                        fontsize=16,
+                        color="white" if v > 0.55 * vmax else "black",
+                    )
         ax.set_xticks([0, 1], ["Bunch", "Background"])
         ax.set_yticks([0, 1], ["Bunch", "Background"])
         ax.set_xlabel("Predicted")
         ax.set_ylabel("Actual")
-        ax.set_title(f"{title} (thr {report['threshold']})\n"
-                     f"P={b['precision']:.3f} R={b['recall']:.3f} F1={b['f1']:.3f}")
-    fig.suptitle("Farm test set (5 images, 219 bunches): detection confusion matrices (IoU >= 0.5)")
+        ax.set_title(
+            f"{title} (thr {report['threshold']})\n"
+            f"P={b['precision']:.3f} R={b['recall']:.3f} F1={b['f1']:.3f}"
+        )
+    fig.suptitle(
+        "Farm test set (5 images, 219 bunches): "
+        "detection confusion matrices (IoU >= 0.5)"
+    )
     plt.tight_layout()
     out = out_dir / "figures" / "confusion_matrix_farm.png"
     out.parent.mkdir(parents=True, exist_ok=True)

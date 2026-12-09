@@ -1,0 +1,66 @@
+  GPU 0: NVIDIA A100-SXM4-80GB  free 74478 MiB  util 97%
+  GPU 1: NVIDIA A100-SXM4-80GB  free 81898 MiB  util 0%
+  GPU 2: NVIDIA A100-SXM4-80GB  free 81900 MiB  util 0%
+  GPU 3: NVIDIA DGX Display  free 4087 MiB  util 0%
+  GPU 4: NVIDIA A100-SXM4-80GB  free 81900 MiB  util 0%
+chosen: GPU 2 (GPU-51f63d6b-e221-2a59-66a8-1a5a1550e95a)
+[33;20m2026-12-09 05:43:31,699 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:35,976 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:36,307 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:36,553 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:36,876 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:37,121 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:37,467 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:37,814 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:38,134 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:38,401 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:38,733 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:41,679 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:42,105 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:42,439 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:42,763 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:43,092 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:43,566 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:43,820 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:44,166 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:44,494 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:44,744 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:45,072 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:45,317 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:48,200 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:48,666 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:48,990 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:49,239 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:49,491 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:49,816 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:50,126 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:50,447 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:50,763 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:51,100 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:51,427 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:54,171 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:54,608 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:54,934 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:55,190 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:55,538 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:55,877 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:56,219 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:56,568 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:56,807 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+[33;20m2026-12-09 05:43:57,044 - sahi - WARNING - Switching postprocess type/metric to NMS/IOU since model confidence threshold is low (0.05). (predict.py:327)[0m
+22 images in 8 sections, 4 folds:
+  fold 0: test ['row5__Section3', 'row7__Section4'] (5 images), val ['row5__Section2', 'row7__Section3']
+  fold 1: test ['row5__Section2', 'row7__Section3'] (6 images), val ['row5__Section4', 'row7__Section1']
+  fold 2: test ['row5__Section4', 'row7__Section1'] (6 images), val ['row5__Section1', 'row7__Section2']
+  fold 3: test ['row5__Section1', 'row7__Section2'] (5 images), val ['row5__Section3', 'row7__Section4']
+warning: conf_floor 0.05 < 0.1, so SAHI will use NMS/IOU instead of NMM
+fold 0: thr 0.50  MAE 2.4  P 0.701 R 0.716 F1 0.708
+warning: conf_floor 0.05 < 0.1, so SAHI will use NMS/IOU instead of NMM
+fold 1: thr 0.60  MAE 4.7  P 0.745 R 0.675 F1 0.708
+warning: conf_floor 0.05 < 0.1, so SAHI will use NMS/IOU instead of NMM
+fold 2: thr 0.35  MAE 4.3  P 0.680 R 0.757 F1 0.716
+warning: conf_floor 0.05 < 0.1, so SAHI will use NMS/IOU instead of NMM
+fold 3: thr 0.55  MAE 9.0  P 0.625 R 0.730 F1 0.674
+
+POOLED over 22 test images: MAE 5.05 (95% CI 3.2-7.3), count accuracy 0.887 per image / 0.952 total, P 0.684 R 0.717 F1 0.700
+report -> /home2/luudh/luudh/MyFile/senior_design/GrapeBunchDetection/grapevision/outputs/cross_validation/cv_online_v2_check.json

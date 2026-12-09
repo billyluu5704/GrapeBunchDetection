@@ -1,16 +1,30 @@
-"""Section-grouped k-fold cross-validation of the farm fine-tune, so every labelled farm image is tested once.
+r"""Runs section-grouped k-fold cross-validation of the farm fine-tune.
 
-python scripts/cross_validate.py --dataset-dir datasets/west_zone2_near/detector --config configs/farm_finetune.yaml \
-    --weights runs/online_ft/weights/best.pt --name cv_online --device auto [inference flags as eval_counts.py]
+Every labelled farm image is tested exactly once.
 
-- Pools every image under --dataset-dir/{train,val,test} and groups them by section (row5__Section1 ...), so the
-  shots of one section never straddle train and test.
-- Sections are dealt into --folds groups per row (fixed --seed, so two runs with different --weights get identical
-  folds and can be compared image for image). Fold i: test = group i, val = group i+1, train = the rest.
-- Each fold trains from --weights (runs/<name>_fold<i>), tunes the threshold on its own val split, and scores its
-  test split. Test images are pooled over all folds for one count/box report, plus per fold, in
-  outputs/cross_validation/<name>.json.
-- --skip-train re-scores existing fold weights, e.g. with different inference flags (give --out a new name).
+Usage:
+
+    python scripts/cross_validate.py \
+        --dataset-dir datasets/west_zone2_near/detector \
+        --config configs/farm_finetune.yaml \
+        --weights runs/online_ft/weights/best.pt --name cv_online \
+        --device auto [inference flags as for eval_counts.py]
+
+What it does:
+
+- Pools every image under --dataset-dir/{train,val,test} and groups them by
+  section (row5__Section1 ...), so the shots of one section never straddle
+  train and test.
+- Deals the sections into --folds groups per row. The --seed is fixed, so two
+  runs with different --weights get identical folds and can be compared
+  image for image. Fold i: test = group i, val = group i+1, train = the rest.
+- Trains each fold from --weights (runs/<name>_fold<i>), tunes the threshold
+  on that fold's val split, and scores its test split. Test images are
+  pooled over all folds for one count and box report, plus one per fold, in
+  outputs/cross_validation/<name>.json, with the true and predicted count
+  of every test image.
+- --skip-train re-scores existing fold weights, e.g. with different inference
+  flags (give --out a new name).
 """
 
 from __future__ import annotations
@@ -37,13 +51,34 @@ from grapevision.gpu import use_best_gpu
 
 
 def section_of(stem: str) -> str:
-    """'row5__Section1__sequence2' -> 'row5__Section1' (the export's flattened capture path)."""
+    """Returns the section of an exported image stem.
+
+    The export flattens the capture path, so 'row5__Section1__sequence2'
+    belongs to section 'row5__Section1'.
+
+    Args:
+        stem: The image file stem.
+
+    Returns:
+        The stem without its last '__' part.
+    """
     return stem.rsplit("__", 1)[0] if "__" in stem else stem
 
 
 def make_folds(sections: list[str], k: int, seed: int) -> list[list[str]]:
-    """Deal each row's sections round-robin into k groups, so every group mixes rows."""
-    by_row = defaultdict(list)
+    """Deals each row's sections round-robin into k groups.
+
+    Every group then mixes sections from different rows.
+
+    Args:
+        sections: Section names such as 'row5__Section1'.
+        k: Number of groups.
+        seed: Seed for the per-row shuffle.
+
+    Returns:
+        k lists of section names.
+    """
+    by_row: dict[str, list[str]] = defaultdict(list)
     for s in sorted(sections):
         by_row[s.split("__")[0]].append(s)
     rng = random.Random(seed)
@@ -58,15 +93,33 @@ def make_folds(sections: list[str], k: int, seed: int) -> list[list[str]]:
     return groups
 
 
-def write_fold(images: dict[str, list[Path]], groups: list[list[str]], i: int, root: Path) -> Path:
+def write_fold(
+    images: dict[str, list[Path]], groups: list[list[str]], i: int, root: Path
+) -> Path:
+    """Writes fold i as a YOLO dataset, replacing any old copy.
+
+    Args:
+        images: Image paths per section.
+        groups: Section groups from make_folds().
+        i: Fold index; group i is test and group i+1 is val.
+        root: Folder for the fold's train, val and test splits.
+
+    Returns:
+        The fold's data.yaml.
+    """
     k = len(groups)
-    role = dict.fromkeys(groups[i], "test") | dict.fromkeys(groups[(i + 1) % k], "val")
+    role = dict.fromkeys(groups[i], "test") | dict.fromkeys(
+        groups[(i + 1) % k], "val"
+    )
     if root.exists():
         shutil.rmtree(root)
     for section, paths in images.items():
         split = role.get(section, "train")
         for img in paths:
-            for sub, src in (("images", img), ("labels", img.parent.parent / "labels" / f"{img.stem}.txt")):
+            for sub, src in (
+                ("images", img),
+                ("labels", img.parent.parent / "labels" / f"{img.stem}.txt"),
+            ):
                 dst = root / split / sub
                 dst.mkdir(parents=True, exist_ok=True)
                 if src.exists():
@@ -75,18 +128,49 @@ def write_fold(images: dict[str, list[Path]], groups: list[list[str]], i: int, r
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--dataset-dir", required=True, help="exported detector dataset whose splits are pooled")
-    parser.add_argument("--weights", required=True, help="starting checkpoint for every fold")
-    parser.add_argument("--name", required=True, help="run prefix: runs/<name>_fold<i> and the report name")
+    """Trains and scores every fold, then writes the pooled report."""
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--dataset-dir",
+        required=True,
+        help="exported detector dataset whose splits are pooled",
+    )
+    parser.add_argument(
+        "--weights", required=True, help="starting checkpoint for every fold"
+    )
+    parser.add_argument(
+        "--name",
+        required=True,
+        help="run prefix: runs/<name>_fold<i> and the report name",
+    )
     parser.add_argument("--folds", type=int, default=4)
-    parser.add_argument("--seed", type=int, default=42, help="fold assignment seed (keep equal across compared runs)")
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="fold assignment seed (keep equal across compared runs)",
+    )
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--batch", type=int, default=None)
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--skip-train", action="store_true", help="score existing runs/<name>_fold<i> weights")
-    parser.add_argument("--device", default=None, help='"auto" = least-loaded GPU, or e.g. "1" (default: config)')
-    parser.add_argument("--out", default=None, help="report name in outputs/cross_validation/ (default <name>.json)")
+    parser.add_argument(
+        "--skip-train",
+        action="store_true",
+        help="score existing runs/<name>_fold<i> weights",
+    )
+    parser.add_argument(
+        "--device",
+        default=None,
+        help='"auto" = least-loaded GPU, or e.g. "1" (default: config)',
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="report name in outputs/cross_validation/ (default <name>.json)",
+    )
     parser.add_argument("--config", default=None)
     add_inference_args(parser)
     args = parser.parse_args()
@@ -96,8 +180,14 @@ def main() -> None:
     if args.device == "auto":
         train_device = use_best_gpu()
     else:
-        train_device = args.device if args.device is not None else det["device"].split(":")[-1]
-    infer_device = f"cuda:{train_device}" if train_device.isdigit() else train_device
+        train_device = (
+            args.device
+            if args.device is not None
+            else det["device"].split(":")[-1]
+        )
+    infer_device = (
+        f"cuda:{train_device}" if train_device.isdigit() else train_device
+    )
 
     src = Path(args.dataset_dir)
     images: dict[str, list[Path]] = defaultdict(list)
@@ -106,15 +196,22 @@ def main() -> None:
             for p in split_images(src / split):
                 images[section_of(p.stem)].append(p)
     groups = make_folds(list(images), args.folds, args.seed)
-    print(f"{sum(map(len, images.values()))} images in {len(images)} sections, {args.folds} folds:")
+    n_images = sum(map(len, images.values()))
+    print(f"{n_images} images in {len(images)} sections, {args.folds} folds:")
     for i, g in enumerate(groups):
-        print(f"  fold {i}: test {g} ({sum(len(images[s]) for s in g)} images), val {groups[(i + 1) % args.folds]}")
+        n_test = sum(len(images[s]) for s in g)
+        print(
+            f"  fold {i}: test {g} ({n_test} images), "
+            f"val {groups[(i + 1) % args.folds]}"
+        )
 
     settings = inference_settings(det, args)
     train_args = dict(cfg.get("train", {}))
     if args.batch is not None:
         train_args["batch"] = args.batch
-    train_args["exist_ok"] = True  # re-running a fold overwrites runs/<name>_fold<i> instead of making _fold02
+    # Re-running a fold overwrites runs/<name>_fold<i> instead of making
+    # _fold02.
+    train_args["exist_ok"] = True
 
     pooled, folds_report = [], []
     for i in range(args.folds):
@@ -124,33 +221,86 @@ def main() -> None:
         weights = resolve_path("runs") / run / "weights" / "best.pt"
         if not args.skip_train:
             print(f"\n==== fold {i}: training {run}")
-            train_detector(data_yaml, weights=args.weights, imgsz=det["imgsz"], epochs=args.epochs,
-                           device=train_device, workers=args.workers, project=resolve_path("runs"), name=run,
-                           seed=cfg["split"]["seed"], **train_args)
+            train_detector(
+                data_yaml,
+                weights=args.weights,
+                imgsz=det["imgsz"],
+                epochs=args.epochs,
+                device=train_device,
+                workers=args.workers,
+                project=resolve_path("runs"),
+                name=run,
+                seed=cfg["split"]["seed"],
+                **train_args,
+            )
         if not weights.exists():
-            raise SystemExit(f"missing {weights}; train first (drop --skip-train)")
+            raise SystemExit(
+                f"missing {weights}; train first (drop --skip-train)"
+            )
         detector = make_detector(str(weights), settings, infer_device)
         val = infer_split(detector, fold_dir / "val")
         test = infer_split(detector, fold_dir / "test")
         threshold = pick_threshold(val, args.objective)
         result = score(test, threshold)
-        folds_report.append({"fold": i, "test_sections": groups[i], "weights": str(weights), **result})
-        pooled.extend((g, [d for d in dets if d.score >= threshold]) for g, dets in test)
+        # infer_split walks split_images in the same order, so zip pairs
+        # each image with its own result.
+        per_image = [
+            {
+                "image": path.stem,
+                "true": len(gt),
+                "pred": sum(d.score >= threshold for d in dets),
+            }
+            for path, (gt, dets) in zip(
+                split_images(fold_dir / "test"), test, strict=True
+            )
+        ]
+        folds_report.append(
+            {
+                "fold": i,
+                "test_sections": groups[i],
+                "weights": str(weights),
+                **result,
+                "per_image": per_image,
+            }
+        )
+        pooled.extend(
+            (g, [d for d in dets if d.score >= threshold]) for g, dets in test
+        )
         b = result["boxes"]
-        print(f"fold {i}: thr {threshold:.2f}  MAE {result['count']['mae']:.1f}  "
-              f"P {b['precision']:.3f} R {b['recall']:.3f} F1 {b['f1']:.3f}")
+        print(
+            f"fold {i}: thr {threshold:.2f}  MAE {result['count']['mae']:.1f}  "
+            f"P {b['precision']:.3f} R {b['recall']:.3f} F1 {b['f1']:.3f}"
+        )
 
-    total = score(pooled, 0.0)  # detections were already cut at each fold's own val threshold
+    # Detections were already cut at each fold's own val threshold.
+    total = score(pooled, 0.0)
     total.pop("threshold")
-    report = {"name": args.name, "start_weights": args.weights, "settings": settings, "objective": args.objective,
-              "folds": args.folds, "seed": args.seed, "pooled_test": total, "per_fold": folds_report}
-    out = resolve_path(cfg["paths"]["output_dir"]) / "cross_validation" / (args.out or f"{args.name}.json")
+    report = {
+        "name": args.name,
+        "start_weights": args.weights,
+        "settings": settings,
+        "objective": args.objective,
+        "folds": args.folds,
+        "seed": args.seed,
+        "pooled_test": total,
+        "per_fold": folds_report,
+    }
+    out = (
+        resolve_path(cfg["paths"]["output_dir"])
+        / "cross_validation"
+        / (args.out or f"{args.name}.json")
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
     b, c = total["boxes"], total["count"]
-    print(f"\nPOOLED over {c['n']} test images: MAE {c['mae']:.2f} (95% CI {total['mae_ci95'][0]:.1f}-"
-          f"{total['mae_ci95'][1]:.1f}), count accuracy {total['count_accuracy_per_image']:.3f} per image / "
-          f"{total['count_accuracy_total']:.3f} total, P {b['precision']:.3f} R {b['recall']:.3f} F1 {b['f1']:.3f}")
+    lo, hi = total["mae_ci95"]
+    print(
+        f"\nPOOLED over {c['n']} test images: MAE {c['mae']:.2f} "
+        f"(95% CI {lo:.1f}-{hi:.1f}), "
+        f"count accuracy {total['count_accuracy_per_image']:.3f} per image / "
+        f"{total['count_accuracy_total']:.3f} total, "
+        f"P {b['precision']:.3f} R {b['recall']:.3f} F1 {b['f1']:.3f}"
+    )
     print(f"report -> {out}")
 
 

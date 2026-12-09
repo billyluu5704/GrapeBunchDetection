@@ -5,7 +5,13 @@ from PIL import Image
 from grapevision.count import CountingPipeline, aggregate
 from grapevision.data import scan_capture
 from grapevision.quality import SizeBaselineQuality, crop_box
-from grapevision.rowfilter import DepthRowFilter, box_depth, netting_score, otsu_split, split_near_far
+from grapevision.rowfilter import (
+    DepthRowFilter,
+    box_depth,
+    netting_score,
+    otsu_split,
+    split_near_far,
+)
 from grapevision.types import FAR, FULL, NEAR, SPARSE, Box, Detection
 
 
@@ -17,8 +23,20 @@ def test_otsu_separability():
 
 
 def test_split_near_far():
-    assert split_near_far([200, 205, 198, 40, 42]) == [NEAR, NEAR, NEAR, FAR, FAR]
-    assert split_near_far([200, 205, 198, 40, 42], higher_is_closer=False) == [FAR, FAR, FAR, NEAR, NEAR]
+    assert split_near_far([200, 205, 198, 40, 42]) == [
+        NEAR,
+        NEAR,
+        NEAR,
+        FAR,
+        FAR,
+    ]
+    assert split_near_far([200, 205, 198, 40, 42], higher_is_closer=False) == [
+        FAR,
+        FAR,
+        FAR,
+        NEAR,
+        NEAR,
+    ]
     # one row seen obliquely: depth spreads evenly, so nothing is declared far
     assert set(split_near_far(list(np.linspace(50, 200, 20)))) == {NEAR}
     assert split_near_far([100]) == [NEAR]
@@ -42,7 +60,11 @@ def test_depth_row_filter_marks_far_boxes():
     image = Image.new("RGB", (100, 100))
     depth = np.full((100, 100), 50, dtype=np.float32)
     depth[:, :50] = 200  # left half is close
-    dets = [Detection(Box(5, 5, 20, 20), 0.9), Detection(Box(25, 60, 40, 80), 0.9), Detection(Box(70, 10, 90, 30), 0.9)]
+    dets = [
+        Detection(Box(5, 5, 20, 20), 0.9),
+        Detection(Box(25, 60, 40, 80), 0.9),
+        Detection(Box(70, 10, 90, 30), 0.9),
+    ]
     DepthRowFilter(lambda _: depth).apply(image, dets)
     assert [d.row for d in dets] == [NEAR, NEAR, FAR]
     assert dets[2].features["depth"] == 50
@@ -80,6 +102,15 @@ def test_pipeline_and_aggregate(capture):
 
     pipeline = CountingPipeline(fake_detector, row_filter=Stage(), conf=0.25)
     results = [pipeline.run(r.path) for r in records]
-    assert (results[0].total, results[0].near, results[0].countable) == (2, 1, 1)
+    assert (results[0].total, results[0].near, results[0].countable) == (
+        2,
+        1,
+        1,
+    )
     totals = aggregate(results, records, "row")
-    assert totals[f"{records[0].capture}/row5"] == {"images": 4, "total": 8, "near": 4, "countable": 4}
+    assert totals[f"{records[0].capture}/row5"] == {
+        "images": 4,
+        "total": 8,
+        "near": 4,
+        "countable": 4,
+    }

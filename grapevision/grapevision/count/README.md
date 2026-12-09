@@ -10,7 +10,9 @@ Everything lives in `pipeline.py`.
 
 ```python
 class Stage(Protocol):
-    def apply(self, image: Image.Image, detections: list[Detection]) -> None: ...
+    def apply(
+        self, image: Image.Image, detections: list[Detection]
+    ) -> None: ...
 ```
 
 The contract for stages 2 and 3: receive the image and the detections, mutate the detections in place,
@@ -43,10 +45,14 @@ Keeping all three makes it obvious which stage changed a number.
 
 ```python
 image = load_image(image_path)  # EXIF-rotated RGB, loaded once
-detections = [d for d in detector(image) if d.score >= conf]  # threshold here, not in the detector
+detections = [
+    d for d in detector(image) if d.score >= conf
+]  # threshold here, not in the detector
 row_filter.apply(image, detections)  # sets .row on all
 quality.apply(image, [d for d in detections if d.near])  # judges near-row only
-return ImageResult(str(image_path), detections)  # far-row detections are kept, with row=far
+return ImageResult(
+    str(image_path), detections
+)  # far-row detections are kept, with row=far
 ```
 
 Far-row detections stay in the result, so they can be drawn in gray and audited.

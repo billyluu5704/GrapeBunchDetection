@@ -37,9 +37,14 @@ include = ["grapevision*"]
 grapevision = ["py.typed", "default_config.yaml"]
 
 # ---------------------------------------------------------------- lint / format
+# Style: Google Python Style Guide (80-column lines, Google docstrings).
+# Deviations are listed in CONTRIBUTING.md.
 [tool.ruff]
-line-length = 120
+line-length = 80
 target-version = "py310"
+
+[tool.ruff.format]
+line-ending = "auto"  # keep each file's own line endings
 
 [tool.ruff.lint]
 select = [
@@ -52,7 +57,16 @@ select = [
     "C4",         # comprehensions
     "PT",         # pytest style
     "RUF",        # ruff-specific
+    "D",          # docstrings (Google convention below)
+    "N",          # pep8 naming
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Test names say what they check; Google exempts them from docstrings.
+"tests/**" = ["D100", "D101", "D102", "D103", "D104", "D107"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["grapevision"]

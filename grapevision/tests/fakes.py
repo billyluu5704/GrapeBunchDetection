@@ -1,5 +1,9 @@
-"""Stand-ins for the optional GPU backends (sahi, transformers, ultralytics), so CI can exercise the wrapper
-code on CPU without installing them. Each installer returns a dict that records how the fake was called."""
+"""Stand-ins for the optional GPU backends.
+
+The fakes replace sahi, transformers and ultralytics, so CI can exercise the
+wrapper code on CPU without installing them. Each installer returns a dict
+that records how the fake was called.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +17,10 @@ import pytest
 from PIL import Image
 
 
-def install_fake_sahi(monkeypatch: pytest.MonkeyPatch, boxes: list[tuple[float, float, float, float, float]]) -> dict:
+def install_fake_sahi(
+    monkeypatch: pytest.MonkeyPatch,
+    boxes: list[tuple[float, float, float, float, float]],
+) -> dict:
     calls: dict[str, Any] = {}
 
     class AutoDetectionModel:
@@ -22,13 +29,16 @@ def install_fake_sahi(monkeypatch: pytest.MonkeyPatch, boxes: list[tuple[float, 
             calls["init"] = kwargs
             return "fake-model"
 
-    def get_sliced_prediction(image: np.ndarray, model: str, **kwargs: Any) -> SimpleNamespace:
+    def get_sliced_prediction(
+        image: np.ndarray, model: str, **kwargs: Any
+    ) -> SimpleNamespace:
         calls["image_shape"] = image.shape
         calls["predict"] = kwargs
         return SimpleNamespace(
             object_prediction_list=[
                 SimpleNamespace(
-                    bbox=SimpleNamespace(minx=x1, miny=y1, maxx=x2, maxy=y2), score=SimpleNamespace(value=s)
+                    bbox=SimpleNamespace(minx=x1, miny=y1, maxx=x2, maxy=y2),
+                    score=SimpleNamespace(value=s),
                 )
                 for x1, y1, x2, y2, s in boxes
             ]
@@ -44,8 +54,14 @@ def install_fake_sahi(monkeypatch: pytest.MonkeyPatch, boxes: list[tuple[float, 
     return calls
 
 
-def install_fake_transformers(monkeypatch: pytest.MonkeyPatch, depth: np.ndarray) -> dict:
-    """The fake depth pipeline returns `depth` as an 8-bit image at its own size, so callers must resize."""
+def install_fake_transformers(
+    monkeypatch: pytest.MonkeyPatch, depth: np.ndarray
+) -> dict:
+    """Installs a fake depth pipeline.
+
+    The fake returns `depth` as an 8-bit image at its own size, so callers
+    must resize it.
+    """
     calls: dict[str, Any] = {}
 
     def pipeline(task: str, model: str, device: Any = None) -> Any:
@@ -68,7 +84,8 @@ def install_fake_ultralytics(monkeypatch: pytest.MonkeyPatch) -> dict:
         def predict(self, image: Any, **kwargs: Any) -> list[SimpleNamespace]:
             calls["predict"] = kwargs
             boxes = SimpleNamespace(
-                xyxy=SimpleNamespace(tolist=lambda: [[1, 2, 30, 40]]), conf=SimpleNamespace(tolist=lambda: [0.7])
+                xyxy=SimpleNamespace(tolist=lambda: [[1, 2, 30, 40]]),
+                conf=SimpleNamespace(tolist=lambda: [0.7]),
             )
             return [SimpleNamespace(boxes=boxes)]
 
