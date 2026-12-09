@@ -1,16 +1,17 @@
 """Where do a detector's false positives land? Classifies each FP on the held-out split by what it overlaps.
 
-python scripts/fp_diagnostic.py --coco datasets/west_zone2_coco_stripped.json --dataset-dir datasets/west_zone2_visible/detector \
+python scripts/fp_diagnostic.py --coco datasets/west_zone2_coco_stripped.json \
+    --dataset-dir datasets/west_zone2_near/detector \
     --model runs/farm_ft/weights/best.pt 0.70 --model runs/farm_ft_visible/weights/best.pt 0.55 --device auto
 
-Ground truth for matching = the YOLO labels in --dataset-dir (full/sparse bunches only). Each unmatched detection
+Ground truth for matching = the YOLO labels in --dataset-dir. Each unmatched detection
 (IoU < 0.5 with every free GT box) is then labelled by its best overlap (IoU >= --loose, default 0.3) with the
 CVAT boxes outside the dataset's labels (occluded, damaged or far-row, when the dataset filter dropped them), or another
 labelled GT box (duplicate / bad localization). On a dataset that keeps occluded boxes, those are plain GT. Anything
 left overlaps no labelled bunch, i.e. background (leaves, netting, unlabeled bunches).
 Missed GT boxes (FN) are split into: scored below the threshold, boxed badly, or not found at all.
---overlays draws green = TP, red = background FP, orange = FP on a labelled bunch, cyan = missed bunch. --coco file_names must be
-relative to the capture root (strip any leading folder), as for export_dataset.py.
+--overlays draws green = TP, red = background FP, orange = FP on a labelled bunch, cyan = missed bunch.
+--coco file_names must be relative to the capture root (strip any leading folder), as for export_dataset.py.
 """
 
 from __future__ import annotations
@@ -19,13 +20,14 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-from eval_counts import IMAGE_SUFFIXES, read_yolo_boxes
+from PIL import ImageDraw
+
 from grapevision.config import load_config
 from grapevision.data import label_stem, load_coco
 from grapevision.detect import SahiDetector
+from grapevision.eval.heldout import IMAGE_SUFFIXES, read_yolo_boxes
 from grapevision.gpu import use_best_gpu
 from grapevision.io import load_image
-from PIL import ImageDraw
 
 
 def greedy_match(gt, pred, iou_thr=0.5):
@@ -77,7 +79,9 @@ def main() -> None:
             matched_g, matched = greedy_match(gt, preds)
             tp += len(matched)
             total += len(preds)
-            others = [("far-row" if b.row == "far" else b.quality or "unjudged", b.box) for b in cvat[path.stem].bunches]
+            others = [
+                ("far-row" if b.row == "far" else b.quality or "unjudged", b.box) for b in cvat[path.stem].bunches
+            ]
             draw = []  # (box, colour)
             for pi, p in enumerate(preds):
                 if pi in matched:
@@ -85,7 +89,7 @@ def main() -> None:
                     continue
                 best = max(((p.iou(g), "labelled GT (duplicate/localization)") for g in gt), default=(0, ""))
                 cand = [(p.iou(b), f"{q} GT") for q, b in others if q in ("occluded", "damaged", "far-row")]
-                top = max([best] + cand, key=lambda t: t[0])
+                top = max([best, *cand], key=lambda t: t[0])
                 kind = top[1] if top[0] >= args.loose else "background (no labelled bunch)"
                 kinds[kind] += 1
                 draw.append((p, "red" if kind.startswith("background") else "orange"))

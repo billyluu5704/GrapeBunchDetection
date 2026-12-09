@@ -23,7 +23,7 @@ def main() -> None:
     parser.add_argument("--capture", required=True, help="capture root the COCO file_names are relative to")
     parser.add_argument("--out", required=True)
     parser.add_argument("--near-only", action="store_true", help="detector labels only near-row bunches")
-    parser.add_argument("--visible-only", action="store_true", help="detector labels only full/sparse bunches (drops occluded, damaged)")
+    parser.add_argument("--visible-only", action="store_true", help="detector labels: full/sparse only")
     parser.add_argument("--config", default=None)
     args = parser.parse_args()
     cfg = load_config(args.config)

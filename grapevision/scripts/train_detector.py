@@ -21,13 +21,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src = parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--data", help="an existing Ultralytics data.yaml")
-    src.add_argument("--dataset-dir", help="folder of {train,val,test}/{images,labels}; yaml goes to outputs/")
+    src.add_argument("--dataset-dir", help="folder of {train,val,test}/{images,labels}; yaml goes to outputs/data/")
     parser.add_argument("--epochs", type=int, default=150)
     parser.add_argument("--name", default="detector")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--weights", default=None, help="starting checkpoint (default: detector.weights)")
     parser.add_argument("--imgsz", type=int, default=None)
-    parser.add_argument("--device", default=None, help='e.g. "0", "0,1,2", "cpu" or "auto" = least-loaded GPU (default: detector.device)')
+    parser.add_argument("--device", default=None, help='"0", "0,1,2", "cpu" or "auto" = least-loaded GPU')
     parser.add_argument("--batch", type=int, default=None)
     parser.add_argument("--patience", type=int, default=None)
     parser.add_argument(
@@ -39,7 +39,7 @@ def main() -> None:
 
     data = args.data
     if args.dataset_dir:
-        out = resolve_path(cfg["paths"]["output_dir"]) / f"{args.name}_data.yaml"
+        out = resolve_path(cfg["paths"]["output_dir"]) / "data" / f"{args.name}_data.yaml"
         out.parent.mkdir(parents=True, exist_ok=True)
         data = str(write_data_yaml(args.dataset_dir, out))
         print(f"data.yaml -> {data}")

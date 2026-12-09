@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from grapevision.types import COUNTED_QUALITIES, FAR, FULL, NEAR, SPARSE, QUALITY_VALUES, ROW_VALUES, Box
+from grapevision.types import COUNTED_QUALITIES, FAR, FULL, NEAR, QUALITY_VALUES, ROW_VALUES, SPARSE, Box
 
 
 @dataclass

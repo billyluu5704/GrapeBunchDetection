@@ -24,7 +24,7 @@ def main() -> None:
         k = argv.index("--")
         argv, cmd = argv[:k], argv[k + 1 :]
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--min-free-mb", type=int, default=10000, help="skip GPUs with less free memory (default 10000)")
+    parser.add_argument("--min-free-mb", type=int, default=10000, help="skip GPUs with less free memory (MiB)")
     parser.add_argument("--min-total-mb", type=int, default=16000, help="skip small cards such as display adapters")
     parser.add_argument("--samples", type=int, default=3, help="utilization readings to average")
     parser.add_argument("--interval", type=float, default=1.0, help="seconds between readings")

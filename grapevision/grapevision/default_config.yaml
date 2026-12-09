@@ -4,7 +4,7 @@
 
 paths:
   captures: []                       # field captures laid out as <capture>/rowN/SectionM/sequenceK.jpg
-  catalog_csv: outputs/catalog.csv
+  catalog_csv: outputs/data/catalog.csv
   output_dir: outputs
 
 split:

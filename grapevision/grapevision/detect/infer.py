@@ -18,6 +18,8 @@ class SahiDetector:
 
     `postprocess_type` (NMM merges overlapping tile boxes, NMS | GREEDYNMM | LSNMS alternatives) and its match
     threshold change how touching bunches are merged, so they move the count: tune them on val with the rest.
+    SAHI silently replaces any merge with NMS/IOU when conf_floor < 0.1, so a merge setting only takes effect
+    with conf_floor >= 0.1; a warning is printed otherwise.
     """
 
     def __init__(
@@ -29,6 +31,7 @@ class SahiDetector:
         device: str = "cuda:0",
         postprocess_type: str = "NMM",
         postprocess_match_threshold: float = 0.5,
+        postprocess_match_metric: str = "IOS",
     ):
         from sahi import AutoDetectionModel
 
@@ -36,6 +39,9 @@ class SahiDetector:
         self.tile_overlap = tile_overlap
         self.postprocess_type = postprocess_type
         self.postprocess_match_threshold = postprocess_match_threshold
+        self.postprocess_match_metric = postprocess_match_metric
+        if conf_floor < 0.1 and postprocess_type != "NMS":
+            print(f"warning: conf_floor {conf_floor} < 0.1, so SAHI will use NMS/IOU instead of {postprocess_type}")
         self._model = AutoDetectionModel.from_pretrained(
             model_type="ultralytics",
             model_path=weights,
@@ -57,6 +63,7 @@ class SahiDetector:
             overlap_width_ratio=self.tile_overlap,
             postprocess_type=self.postprocess_type,
             postprocess_match_threshold=self.postprocess_match_threshold,
+            postprocess_match_metric=self.postprocess_match_metric,
             perform_standard_pred=True,
             verbose=0,
         )
