@@ -1,0 +1,12 @@
+# Row 5 harvest, West Zone 2. Picked on 2026-09-11, the day the photos were
+# taken, over the same stretch of row, from both sides of the canopy.
+# Numbers from the farm team. Read by scripts/estimate_yield.py.
+row: 5
+capture: West_Zone2_09_11_2026
+gross_lb: 57.4        # container with grapes
+container_lb: 4.5
+bunches: 349          # full bunches only; tiny bunches (2 to 4 berries) were left out
+# One entry per trial: [empty cup g, full cup g, berries in the cup]
+berry_cups:
+  - [8.25, 48.38, 28]
+  - [8.22, 48.47, 28]

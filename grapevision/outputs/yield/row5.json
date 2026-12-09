@@ -1,0 +1,55 @@
+{
+  "harvest_file": "configs/harvest_row5.yaml",
+  "cv_report": "cv_online_v2_check.json",
+  "row": 5,
+  "photos": 11,
+  "net_lb": 52.9,
+  "net_kg": 24.0,
+  "bunches": {
+    "harvested": 349,
+    "hand_labelled_in_photos": 474,
+    "detected_in_photos": 514
+  },
+  "bunch_weight_g": 68.8,
+  "berry_weight_g": 1.435,
+  "berries_per_bunch": 47.9,
+  "factor": {
+    "lb_per_detected_bunch": 0.1029,
+    "kg_per_detected_bunch": 0.0467,
+    "harvested_bunches_per_detection": 0.679
+  },
+  "detector_error_band_95": [
+    -0.109,
+    0.052
+  ],
+  "per_section": {
+    "Section1": {
+      "photos": 3,
+      "detected": 212,
+      "estimated_lb": 21.82
+    },
+    "Section2": {
+      "photos": 3,
+      "detected": 137,
+      "estimated_lb": 14.1
+    },
+    "Section3": {
+      "photos": 2,
+      "detected": 92,
+      "estimated_lb": 9.47
+    },
+    "Section4": {
+      "photos": 3,
+      "detected": 73,
+      "estimated_lb": 7.51
+    }
+  },
+  "new_row": {
+    "detected": 526,
+    "estimated_lb": 54.1,
+    "band_lb": [
+      51.5,
+      60.8
+    ]
+  }
+}

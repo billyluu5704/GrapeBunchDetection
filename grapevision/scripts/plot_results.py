@@ -15,9 +15,11 @@ fold training logs in runs/. Writes these PNGs to outputs/figures/:
     4_confusion_cv.png        pooled TP, FP and FN over all 22 images
     5_count_scatter.png       predicted vs true bunches per image
     6_training_curves.png     val mAP50 per epoch, one line per fold
+    7_yield_row5.png          bunches harvested vs seen, and yield by section
 
 5_count_scatter.png needs per-image counts, which only reports written by
 the current cross_validate.py contain; without them it is skipped.
+7_yield_row5.png needs outputs/yield/row5.json from estimate_yield.py.
 
 "Count accuracy" is 1 - (sum of per-image |predicted - true|) / (sum of
 true), so an image's overcount cannot cancel another's undercount.
@@ -325,8 +327,8 @@ def count_scatter(report: dict[str, Any], out_dir: Path) -> None:
     top = max(max(r["true"], r["pred"]) for r in rows) * 1.1
     ax.plot([0, top], [0, top], color=MUTED, lw=1)
     ax.text(
-        top * 0.1,
-        top * 0.13,
+        top * 0.66,
+        top * 0.69,
         "perfect count",
         rotation=45,
         rotation_mode="anchor",
@@ -353,7 +355,7 @@ def count_scatter(report: dict[str, Any], out_dir: Path) -> None:
     pooled = report["pooled_test"]
     ax.set_title(
         f"Counts per photo: {pooled['count_accuracy_per_image']:.1%} "
-        f"count accuracy\nMAE {pooled['count']['mae']:.1f} bunches per photo",
+        f"count accuracy\nMAE {pooled['count']['mae']:.2f} bunches per photo",
     )
     save(fig, out_dir, "5_count_scatter.png")
 
@@ -394,6 +396,75 @@ def training_curves(report: dict[str, Any], out_dir: Path) -> None:
     save(fig, out_dir, "6_training_curves.png")
 
 
+def yield_row(path: Path, out_dir: Path) -> None:
+    """Plots the yield calibration of one harvested row.
+
+    Args:
+        path: The estimate_yield.py result for the row.
+        out_dir: The figures folder.
+    """
+    if not path.exists():
+        print(f"  skipped 7_yield_row5.png: no {path} (run estimate_yield.py)")
+        return
+    y = load_json(path)
+    b = y["bunches"]
+    fig, (left, right) = plt.subplots(
+        1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1.2, 1]}
+    )
+    labels = [
+        "Detected by the model",
+        "Hand-labelled in the photos",
+        "Harvested (full bunches)",
+    ]
+    values = [
+        b["detected_in_photos"],
+        b["hand_labelled_in_photos"],
+        b["harvested"],
+    ]
+    ys = np.arange(3)
+    left.barh(ys, values, height=0.5, color=[BLUE, MUTED, ORANGE])
+    for yi, v in zip(ys, values, strict=True):
+        left.text(v + 8, yi, str(v), va="center", color=TEXT)
+    left.set_yticks(ys, labels)
+    left.set_xlim(0, max(values) * 1.15)
+    left.set_xlabel("Bunches")
+    left.grid(axis="y", visible=False)
+    left.set_title(f"Row {y['row']}: bunches seen vs harvested")
+
+    sections = y["per_section"]
+    names = list(sections)
+    lb = [sections[n]["estimated_lb"] for n in names]
+    xs = np.arange(len(names))
+    right.bar(xs, lb, width=0.5, color=BLUE)
+    for xi, v in zip(xs, lb, strict=True):
+        right.text(xi, v + 0.4, f"{v:.1f}", ha="center", color=TEXT)
+    right.set_xticks(xs, [n.replace("Section", "Section ") for n in names])
+    right.set_ylabel("Estimated yield (lb)")
+    right.grid(axis="x", visible=False)
+    right.set_title(
+        f"Estimated yield by section (total {y['net_lb']:.1f} lb)\n"
+        "Row total equals the harvest by construction;\n"
+        "split in proportion to detections",
+        fontsize=11,
+    )
+
+    f = y["factor"]
+    fig.text(
+        0.0,
+        -0.06,
+        f"Yield = bunches detected \u00d7 {f['lb_per_detected_bunch']:.3f} lb "
+        f"({f['kg_per_detected_bunch'] * 1000:.0f} g). Fitted on row "
+        f"{y['row']}: {y['net_lb']:.1f} lb / {b['detected_in_photos']} "
+        f"detected. A harvested bunch weighs {y['bunch_weight_g']:.0f} g "
+        f"(about {y['berries_per_bunch']:.0f} berries of "
+        f"{y['berry_weight_g']:.3f} g).",
+        color=TEXT_2,
+        fontsize=9,
+    )
+    fig.tight_layout()
+    save(fig, out_dir, f"7_yield_row{y['row']}.png")
+
+
 def main() -> None:
     """Draws every graph into outputs/figures/."""
     parser = argparse.ArgumentParser(
@@ -422,6 +493,7 @@ def main() -> None:
     confusion(final, out_dir)
     count_scatter(final, out_dir)
     training_curves(final, out_dir)
+    yield_row(out_root / "yield" / "row5.json", out_dir)
 
 
 if __name__ == "__main__":
