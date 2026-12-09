@@ -29,6 +29,7 @@ Scripts are listed in the order you use them. "GPU" means the script needs the d
 | | `plot_confusion.py` | no | Draws confusion matrices from the `eval_counts.py` results | `outputs/figures/` |
 | | `plot_results.py` | no | Draws the presentation graphs from the saved results | `outputs/figures/` |
 | **5. Count** | `run_pipeline.py` | yes | Counts bunches in every cataloged photo | `outputs/annotated/`, `outputs/per_*.csv` |
+| **6. Yield** | `estimate_yield.py` | no | Fits pounds per detected bunch on a weighed row and estimates yield | `outputs/yield/` |
 | **Helper** | `best_gpu.py` | no | Prints the least-loaded GPU, or runs a command on it | |
 
 For what each output folder holds and which results are the final ones, see `../outputs/README.md`.
@@ -80,6 +81,19 @@ RAM runs short.
 
 It runs on *all* cataloged images, including those used for training. Those counts show what the model
 does, but they don't measure accuracy. Accuracy comes from `eval/` on the test split.
+
+## Estimating yield for a new row
+
+The yield factor in `outputs/yield/row5.json` was fitted on the row-5 harvest. It is pounds per bunch
+*detected*, so new counts must come from the same detector settings:
+
+1. Count the row: `run_pipeline.py --config configs/farm_count.yaml --weights runs/farm_final/weights/last.pt --level row`
+   (first add the capture to `paths.captures` in that config and run `build_catalog.py --config configs/farm_count.yaml`).
+2. Take the row's `detected` column from `outputs/per_row.csv`.
+3. Estimate: `estimate_yield.py --harvest configs/harvest_row5.yaml --cv-report cv_online_v2_check.json --detected <count>`.
+
+The factor rests on one harvested row, and its uncertainty band covers detector error only; see the
+script's `--help`.
 
 ## Testing
 

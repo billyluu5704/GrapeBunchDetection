@@ -31,6 +31,7 @@ grapevision/
 │   ├── quality/             bunch crops + baseline classifiers             (stage 3)
 │   ├── count/               pipeline wiring and aggregation
 │   ├── eval/                count + box metrics, threshold tuning on val
+│   ├── harvest/             yield calibration: bunch counts -> pounds
 │   └── viz/                 annotated output images
 ├── scripts/                 command-line tools, by stage (see scripts/README.md)
 ├── tests/                   CPU-only; GPU backends are faked (tests/fakes.py)

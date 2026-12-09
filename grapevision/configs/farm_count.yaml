@@ -1,0 +1,23 @@
+# Count bunches on new farm photos with the final model, matching the yield
+# factor in outputs/yield/row5.json (fitted with these detector settings):
+#   python scripts/run_pipeline.py --config configs/farm_count.yaml \
+#       --weights runs/farm_final/weights/last.pt --level row
+# Then feed the `detected` column of outputs/per_row.csv to
+#   python scripts/estimate_yield.py --harvest configs/harvest_row5.yaml \
+#       --cv-report cv_online_v2_check.json --detected <count>
+# To count a new capture, add it under paths.captures and rerun
+# build_catalog.py with this config.
+
+paths:
+  captures:
+    - ../West_Zone2_09_11_2026      # the copy on the lab server
+  catalog_csv: outputs/data/catalog_server.csv   # catalog.csv has Windows paths
+
+detector:
+  weights: runs/farm_final/weights/last.pt
+  imgsz: 1280
+  tile_size: 640
+  conf: 0.5            # threshold picked for farm_final; the factor assumes it
+
+row_filter:
+  method: none         # the factor uses every detection, not only the near row
