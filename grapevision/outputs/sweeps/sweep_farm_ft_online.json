@@ -1,0 +1,357 @@
+{
+  "weights": "runs/farm_ft_online/weights/best.pt",
+  "objective": "f1",
+  "rows": [
+    {
+      "name": "NMS IOS 0.5",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.25,
+        "sahi": true,
+        "conf_floor": 0.1,
+        "postprocess": "NMS",
+        "match_threshold": 0.5,
+        "match_metric": "IOS"
+      },
+      "flags": "--conf-floor 0.1 --postprocess NMS --match-threshold 0.5 --match-metric IOS --tile-size 640 --tile-overlap 0.25",
+      "threshold": 0.6,
+      "count": {
+        "n": 6,
+        "mae": 7.333333333333333,
+        "rmse": 8.812869377601524,
+        "bias": -7.333333333333333,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 302.0,
+        "total_pred": 258.0
+      },
+      "mae_ci95": [
+        4.5,
+        11.833333333333334
+      ],
+      "count_accuracy_total": 0.8543046357615894,
+      "count_accuracy_per_image": 0.8543046357615894,
+      "boxes": {
+        "tp": 197,
+        "fp": 61,
+        "fn": 105,
+        "precision": 0.7635658914728682,
+        "recall": 0.652317880794702,
+        "f1": 0.7035714285714285
+      }
+    },
+    {
+      "name": "current (floor 0.05 -> SAHI forces NMS/IOU)",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.25,
+        "sahi": true,
+        "conf_floor": 0.05,
+        "postprocess": "NMS",
+        "match_threshold": 0.5,
+        "match_metric": "IOU"
+      },
+      "flags": "--conf-floor 0.05 --postprocess NMS --match-threshold 0.5 --match-metric IOU --tile-size 640 --tile-overlap 0.25",
+      "threshold": 0.6,
+      "count": {
+        "n": 6,
+        "mae": 5.333333333333333,
+        "rmse": 6.782329983125268,
+        "bias": -5.333333333333333,
+        "exact_pct": 0.0,
+        "within1_pct": 16.666666666666664,
+        "total_true": 302.0,
+        "total_pred": 270.0
+      },
+      "mae_ci95": [
+        2.5,
+        9.0
+      ],
+      "count_accuracy_total": 0.8940397350993378,
+      "count_accuracy_per_image": 0.8940397350993378,
+      "boxes": {
+        "tp": 200,
+        "fp": 70,
+        "fn": 102,
+        "precision": 0.7407407407407407,
+        "recall": 0.6622516556291391,
+        "f1": 0.6993006993006994
+      }
+    },
+    {
+      "name": "NMM IOS 0.7",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.25,
+        "sahi": true,
+        "conf_floor": 0.1,
+        "postprocess": "NMM",
+        "match_threshold": 0.7,
+        "match_metric": "IOS"
+      },
+      "flags": "--conf-floor 0.1 --postprocess NMM --match-threshold 0.7 --match-metric IOS --tile-size 640 --tile-overlap 0.25",
+      "threshold": 0.6,
+      "count": {
+        "n": 6,
+        "mae": 8.166666666666666,
+        "rmse": 9.874208829065749,
+        "bias": -8.166666666666666,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 302.0,
+        "total_pred": 253.0
+      },
+      "mae_ci95": [
+        4.666666666666667,
+        13.166666666666666
+      ],
+      "count_accuracy_total": 0.8377483443708609,
+      "count_accuracy_per_image": 0.8377483443708609,
+      "boxes": {
+        "tp": 180,
+        "fp": 73,
+        "fn": 122,
+        "precision": 0.7114624505928854,
+        "recall": 0.5960264900662252,
+        "f1": 0.6486486486486487
+      }
+    },
+    {
+      "name": "NMM IOS 0.5",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.25,
+        "sahi": true,
+        "conf_floor": 0.1,
+        "postprocess": "NMM",
+        "match_threshold": 0.5,
+        "match_metric": "IOS"
+      },
+      "flags": "--conf-floor 0.1 --postprocess NMM --match-threshold 0.5 --match-metric IOS --tile-size 640 --tile-overlap 0.25",
+      "threshold": 0.6,
+      "count": {
+        "n": 6,
+        "mae": 8.166666666666666,
+        "rmse": 9.874208829065749,
+        "bias": -8.166666666666666,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 302.0,
+        "total_pred": 253.0
+      },
+      "mae_ci95": [
+        4.666666666666667,
+        13.166666666666666
+      ],
+      "count_accuracy_total": 0.8377483443708609,
+      "count_accuracy_per_image": 0.8377483443708609,
+      "boxes": {
+        "tp": 176,
+        "fp": 77,
+        "fn": 126,
+        "precision": 0.6956521739130435,
+        "recall": 0.5827814569536424,
+        "f1": 0.6342342342342343
+      }
+    },
+    {
+      "name": "GREEDYNMM IOS 0.5",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.25,
+        "sahi": true,
+        "conf_floor": 0.1,
+        "postprocess": "GREEDYNMM",
+        "match_threshold": 0.5,
+        "match_metric": "IOS"
+      },
+      "flags": "--conf-floor 0.1 --postprocess GREEDYNMM --match-threshold 0.5 --match-metric IOS --tile-size 640 --tile-overlap 0.25",
+      "threshold": 0.6,
+      "count": {
+        "n": 6,
+        "mae": 7.333333333333333,
+        "rmse": 8.812869377601524,
+        "bias": -7.333333333333333,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 302.0,
+        "total_pred": 258.0
+      },
+      "mae_ci95": [
+        4.5,
+        11.833333333333334
+      ],
+      "count_accuracy_total": 0.8543046357615894,
+      "count_accuracy_per_image": 0.8543046357615894,
+      "boxes": {
+        "tp": 177,
+        "fp": 81,
+        "fn": 125,
+        "precision": 0.686046511627907,
+        "recall": 0.5860927152317881,
+        "f1": 0.6321428571428571
+      }
+    },
+    {
+      "name": "NMM IOS 0.5, overlap 0.4",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.4,
+        "sahi": true,
+        "conf_floor": 0.1,
+        "postprocess": "NMM",
+        "match_threshold": 0.5,
+        "match_metric": "IOS"
+      },
+      "flags": "--conf-floor 0.1 --postprocess NMM --match-threshold 0.5 --match-metric IOS --tile-size 640 --tile-overlap 0.4",
+      "threshold": 0.6,
+      "count": {
+        "n": 6,
+        "mae": 8.166666666666666,
+        "rmse": 9.874208829065749,
+        "bias": -8.166666666666666,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 302.0,
+        "total_pred": 253.0
+      },
+      "mae_ci95": [
+        4.666666666666667,
+        13.166666666666666
+      ],
+      "count_accuracy_total": 0.8377483443708609,
+      "count_accuracy_per_image": 0.8377483443708609,
+      "boxes": {
+        "tp": 174,
+        "fp": 79,
+        "fn": 128,
+        "precision": 0.6877470355731226,
+        "recall": 0.5761589403973509,
+        "f1": 0.627027027027027
+      }
+    },
+    {
+      "name": "NMM IOS 0.5, tile 1024",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 1024,
+        "tile_overlap": 0.25,
+        "sahi": true,
+        "conf_floor": 0.1,
+        "postprocess": "NMM",
+        "match_threshold": 0.5,
+        "match_metric": "IOS"
+      },
+      "flags": "--conf-floor 0.1 --postprocess NMM --match-threshold 0.5 --match-metric IOS --tile-size 1024 --tile-overlap 0.25",
+      "threshold": 0.45,
+      "count": {
+        "n": 6,
+        "mae": 7.5,
+        "rmse": 8.59263250310016,
+        "bias": -5.833333333333333,
+        "exact_pct": 0.0,
+        "within1_pct": 0.0,
+        "total_true": 302.0,
+        "total_pred": 267.0
+      },
+      "mae_ci95": [
+        4.5,
+        11.333333333333334
+      ],
+      "count_accuracy_total": 0.8841059602649006,
+      "count_accuracy_per_image": 0.8509933774834437,
+      "boxes": {
+        "tp": 178,
+        "fp": 89,
+        "fn": 124,
+        "precision": 0.6666666666666666,
+        "recall": 0.5894039735099338,
+        "f1": 0.6256590509666081
+      }
+    },
+    {
+      "name": "NMM IOS 0.3",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.25,
+        "sahi": true,
+        "conf_floor": 0.1,
+        "postprocess": "NMM",
+        "match_threshold": 0.3,
+        "match_metric": "IOS"
+      },
+      "flags": "--conf-floor 0.1 --postprocess NMM --match-threshold 0.3 --match-metric IOS --tile-size 640 --tile-overlap 0.25",
+      "threshold": 0.55,
+      "count": {
+        "n": 6,
+        "mae": 5.333333333333333,
+        "rmse": 6.531972647421808,
+        "bias": -5.0,
+        "exact_pct": 0.0,
+        "within1_pct": 16.666666666666664,
+        "total_true": 302.0,
+        "total_pred": 272.0
+      },
+      "mae_ci95": [
+        2.8333333333333335,
+        8.666666666666666
+      ],
+      "count_accuracy_total": 0.9006622516556292,
+      "count_accuracy_per_image": 0.8940397350993378,
+      "boxes": {
+        "tp": 170,
+        "fp": 102,
+        "fn": 132,
+        "precision": 0.625,
+        "recall": 0.5629139072847682,
+        "f1": 0.5923344947735192
+      }
+    },
+    {
+      "name": "full image, no tiles",
+      "settings": {
+        "imgsz": 1280,
+        "tile_size": 640,
+        "tile_overlap": 0.25,
+        "sahi": false,
+        "conf_floor": 0.05,
+        "postprocess": "NMM",
+        "match_threshold": 0.5,
+        "match_metric": "IOS"
+      },
+      "flags": "--no-sahi --conf-floor 0.05",
+      "threshold": 0.35,
+      "count": {
+        "n": 6,
+        "mae": 9.833333333333334,
+        "rmse": 10.91634859587521,
+        "bias": -7.5,
+        "exact_pct": 0.0,
+        "within1_pct": 16.666666666666664,
+        "total_true": 302.0,
+        "total_pred": 257.0
+      },
+      "mae_ci95": [
+        5.5,
+        13.166666666666666
+      ],
+      "count_accuracy_total": 0.8509933774834437,
+      "count_accuracy_per_image": 0.804635761589404,
+      "boxes": {
+        "tp": 161,
+        "fp": 96,
+        "fn": 141,
+        "precision": 0.6264591439688716,
+        "recall": 0.5331125827814569,
+        "f1": 0.5760286225402504
+      }
+    }
+  ]
+}

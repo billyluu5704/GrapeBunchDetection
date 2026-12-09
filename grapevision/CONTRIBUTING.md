@@ -25,6 +25,34 @@ pre-commit run --all-files
 CI runs these on every pull request that touches `grapevision/`. Tests run on Python 3.10–3.14 on Linux
 and 3.14 on Windows. A PR should merge only when every check is green.
 
+## Code style
+
+We follow the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html).
+`ruff` enforces most of it (see `[tool.ruff]` in `pyproject.toml`):
+
+- Lines are at most 80 characters.
+- Every public module, class and function has a Google-style docstring. The
+  summary line ends with a period. Functions that take arguments or return
+  values document them in `Args:`, `Returns:` and `Raises:` sections. Test
+  files only need docstrings where the intent is not obvious.
+- Names are `snake_case` for functions and variables, `CapWords` for classes
+  and `CAPS_WITH_UNDER` for module constants.
+- Prefer a small named function to a `lambda` assigned to a name.
+- Scripts in `scripts/` start with a module docstring that has a `Usage:`
+  block. The same text is the script's `--help`.
+
+Deviations from the guide:
+
+- **We import names, not only modules**, for example
+  `from grapevision.types import Box`. The guide prefers `import module`. Our
+  subpackages `eval`, `io` and `types` share names with a builtin and
+  standard-library modules, so `from grapevision import io` followed by
+  `io.load_image` is easy to misread. Name imports keep call sites short and
+  clear.
+- **Heavy optional libraries are imported inside functions.** `ultralytics`,
+  `sahi`, `transformers` and `torch` are imported where they are used, so the
+  package and its tests import on a CPU-only machine without them.
+
 ## Tests
 
 - Tests must run on a CPU-only machine with no downloads. Code that wraps `ultralytics`, `sahi` or

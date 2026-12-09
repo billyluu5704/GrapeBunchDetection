@@ -1,0 +1,40 @@
+  GPU 0: NVIDIA A100-SXM4-80GB  free 46649 MiB  util 100%
+  GPU 1: NVIDIA A100-SXM4-80GB  free 80179 MiB  util 99%
+  GPU 2: NVIDIA A100-SXM4-80GB  free 8883 MiB  util 99%
+  GPU 3: NVIDIA DGX Display  free 4087 MiB  util 0%
+  GPU 4: NVIDIA A100-SXM4-80GB  free 60291 MiB  util 0%
+chosen: GPU 4 (GPU-190d8606-67c9-a6c4-ca56-9d53abf6f785)
+
+== current (floor 0.05 -> SAHI forces NMS/IOU)
+
+== full image, no tiles
+
+== NMM IOS 0.5
+
+== NMM IOS 0.3
+
+== NMM IOS 0.7
+
+== GREEDYNMM IOS 0.5
+
+== NMS IOS 0.5
+
+== NMM IOS 0.5, overlap 0.4
+
+== NMM IOS 0.5, tile 1024
+
+VAL ranking by f1 (threshold tuned on val for each row)
+setting                                          thr   MAE      P      R     F1   FP   FN
+NMS IOS 0.5                                     0.60   7.3  0.764  0.652  0.704   61  105
+current (floor 0.05 -> SAHI forces NMS/IOU)     0.60   5.3  0.741  0.662  0.699   70  102
+NMM IOS 0.7                                     0.60   8.2  0.711  0.596  0.649   73  122
+NMM IOS 0.5                                     0.60   8.2  0.696  0.583  0.634   77  126
+GREEDYNMM IOS 0.5                               0.60   7.3  0.686  0.586  0.632   81  125
+NMM IOS 0.5, overlap 0.4                        0.60   8.2  0.688  0.576  0.627   79  128
+NMM IOS 0.5, tile 1024                          0.45   7.5  0.667  0.589  0.626   89  124
+NMM IOS 0.3                                     0.55   5.3  0.625  0.563  0.592  102  132
+full image, no tiles                            0.35   9.8  0.626  0.533  0.576   96  141
+
+results -> /home2/luudh/luudh/MyFile/senior_design/GrapeBunchDetection/grapevision/outputs/sweep_farm_ft_online.json
+check the winner on test once with:
+  .venv/bin/python scripts/eval_counts.py --weights runs/farm_ft_online/weights/best.pt --dataset-dir datasets/west_zone2_near/detector --config configs/farm_finetune.yaml --device auto --objective f1 --conf-floor 0.1 --postprocess NMS --match-threshold 0.5 --match-metric IOS --tile-size 640 --tile-overlap 0.25 --out eval_best_farm_ft_online.json

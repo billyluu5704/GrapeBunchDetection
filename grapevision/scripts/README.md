@@ -1,19 +1,40 @@
 # `scripts/`: command-line entry points
 
-Thin CLIs over the package. Each one parses arguments, loads the config, calls package functions, and
-prints a summary. No pipeline logic lives here; if a script grows logic, move it into the package and test
-it there.
+Command-line entry points over the package. Each one parses arguments, loads the config, calls package
+functions, and prints a summary. Logic that is worth testing belongs in the package, not here.
 
-Run from the `grapevision/` folder with the venv active. Every script takes `--config` (a project config
-layered on the package defaults; see `../configs/README.md`).
+Run from the `grapevision/` folder with the venv active. Every script prints its usage and an example
+command with `--help`. Most take `--config` (a project config layered on the package defaults; see
+`../configs/README.md`). The training, evaluation and label-review scripts take `--device auto` to pick
+the least-loaded GPU.
 
-| Order | Script | Needs a GPU stack | Input → output |
-|---|---|---|---|
-| 1 | `build_catalog.py` | no | capture folders → `outputs/catalog.csv` + split preview |
-| 2 | *(label in CVAT, export COCO 1.0)* | | |
-| 3 | `export_dataset.py` | no | COCO JSON + photos → YOLO dataset + quality crops |
-| 4 | `train_detector.py` | yes | YOLO dataset → `runs/<name>/weights/best.pt` |
-| 5 | `run_pipeline.py` | yes | catalog + weights → annotated images + count CSVs |
+## Which script do I need?
+
+Scripts are listed in the order you use them. "GPU" means the script needs the detector stack
+(`ultralytics`, `sahi`, `torch`).
+
+| Stage | Script | GPU | What it does | Writes |
+|---|---|---|---|---|
+| **1. Prepare data** | `build_catalog.py` | no | Indexes the capture folders and previews the train/val/test split | `outputs/catalog.csv` |
+| | *(label in CVAT, export COCO 1.0)* | | | |
+| | `export_dataset.py` | no | Turns a CVAT export into a YOLO dataset and quality crops | `datasets/<name>/` |
+| | `build_online_dataset.py` | no | Cleans the online vineyard photos into a YOLO dataset for the first fine-tune | `datasets/online_vineyard/` |
+| **2. Fix labels** | `label_review.py` | yes | Lists confident detections with no label, so you can check them for missed bunches | `outputs/label_review/` |
+| | `merge_candidates.py` | no | Adds the accepted candidates to the labels as new bunch boxes | a new COCO JSON |
+| **3. Train** | `train_detector.py` | yes | Trains or fine-tunes the detector | `runs/<name>/weights/` |
+| | `cross_validate.py` | yes | Trains and tests 4 folds so every farm image is tested once: the accuracy we report | `outputs/cross_validation/` |
+| **4. Evaluate** | `eval_counts.py` | yes | Scores counts and boxes on a held-out split | `outputs/eval/` |
+| | `sweep_inference.py` | yes | Compares inference settings on the val split | `outputs/sweeps/` |
+| | `fp_diagnostic.py` | yes | Explains where false positives and missed bunches come from | printed report, optional overlays |
+| | `plot_confusion.py` | no | Draws confusion matrices from the `eval_counts.py` results | `outputs/figures/` |
+| | `plot_results.py` | no | Draws the presentation graphs from the saved results | `outputs/figures/` |
+| **5. Count** | `run_pipeline.py` | yes | Counts bunches in every cataloged photo | `outputs/annotated/`, `outputs/per_*.csv` |
+| **Helper** | `best_gpu.py` | no | Prints the least-loaded GPU, or runs a command on it | |
+
+For what each output folder holds and which results are the final ones, see `../outputs/README.md`.
+
+The sections below describe the four core scripts in more detail. For the others, `--help` is the
+reference.
 
 ---
 

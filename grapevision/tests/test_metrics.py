@@ -1,6 +1,12 @@
 import pytest
 
-from grapevision.eval import bootstrap_ci, count_metrics, detection_metrics, match_boxes, tune_threshold
+from grapevision.eval import (
+    bootstrap_ci,
+    count_metrics,
+    detection_metrics,
+    match_boxes,
+    tune_threshold,
+)
 from grapevision.types import Box
 
 
@@ -21,7 +27,9 @@ def test_match_boxes_one_to_one():
 
 
 def test_detection_metrics():
-    m = detection_metrics([([Box(0, 0, 10, 10)], [Box(0, 0, 10, 10), Box(30, 30, 40, 40)])])
+    m = detection_metrics(
+        [([Box(0, 0, 10, 10)], [Box(0, 0, 10, 10), Box(30, 30, 40, 40)])]
+    )
     assert (m["precision"], m["recall"]) == (0.5, 1.0)
 
 
@@ -30,7 +38,11 @@ def test_tune_threshold_picks_best_mae():
     scores = [[0.9, 0.8, 0.3], [0.7, 0.2]]
     best, table = tune_threshold(true, scores, thresholds=[0.1, 0.5, 0.85])
     assert best == 0.5
-    assert {r["threshold"]: r["mae"] for r in table} == {0.1: 1.0, 0.5: 0.0, 0.85: 1.0}
+    assert {r["threshold"]: r["mae"] for r in table} == {
+        0.1: 1.0,
+        0.5: 0.0,
+        0.85: 1.0,
+    }
 
 
 def test_bootstrap_ci_contains_mean():

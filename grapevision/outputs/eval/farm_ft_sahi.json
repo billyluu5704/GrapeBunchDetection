@@ -1,0 +1,26 @@
+{
+  "inference": "sahi",
+  "threshold": 0.5,
+  "count": {
+    "n": 5,
+    "mae": 5.0,
+    "rmse": 5.157518783291051,
+    "bias": 3.4,
+    "exact_pct": 0.0,
+    "within1_pct": 0.0,
+    "total_true": 219.0,
+    "total_pred": 236.0
+  },
+  "mae_ci95": [
+    4.0,
+    6.2
+  ],
+  "boxes": {
+    "tp": 151,
+    "fp": 85,
+    "fn": 68,
+    "precision": 0.6398305084745762,
+    "recall": 0.6894977168949772,
+    "f1": 0.6637362637362637
+  }
+}

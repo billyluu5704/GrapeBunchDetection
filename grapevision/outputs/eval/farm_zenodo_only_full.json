@@ -1,0 +1,26 @@
+{
+  "inference": "full_image",
+  "threshold": 0.05,
+  "count": {
+    "n": 5,
+    "mae": 41.8,
+    "rmse": 44.85309353879618,
+    "bias": -41.8,
+    "exact_pct": 0.0,
+    "within1_pct": 0.0,
+    "total_true": 219.0,
+    "total_pred": 10.0
+  },
+  "mae_ci95": [
+    29.8,
+    57.4
+  ],
+  "boxes": {
+    "tp": 0,
+    "fp": 10,
+    "fn": 219,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+  }
+}

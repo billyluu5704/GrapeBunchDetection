@@ -1,0 +1,47 @@
+# Candidates that are NOT near-row bunches (far-row bunch, leaf, shadow, piece of an already-boxed bunch).
+# Open <image>__crops.jpg in this folder; after the colon write the bad numbers, e.g. '3, 7', or 'all'.
+# Leave the part after the colon empty if every candidate in that image is a real near-row bunch.
+# Lines with nothing after the colon are ignored.
+
+# 4 candidates
+row5/Section1/sequence1.jpg:
+# 4 candidates
+row5/Section1/sequence2.jpg:
+# 4 candidates
+row5/Section1/sequence3.jpg:
+# 8 candidates
+row5/Section2/sequence1.jpg:
+# 2 candidates
+row5/Section2/sequence2.jpg:
+# 3 candidates
+row5/Section2/sequence3.jpg:
+# 1 candidates
+row5/Section3/sequence1.jpg:
+# 1 candidates
+row5/Section3/sequence2.jpg:
+# 4 candidates
+row5/Section4/sequence1.jpg:
+# 1 candidates
+row5/Section4/sequence2.jpg:
+# 6 candidates
+row5/Section4/sequence3.jpg:
+# 1 candidates
+row7/Section1/sequence2.jpg:
+# 1 candidates
+row7/Section1/sequence3.jpg:
+# 3 candidates
+row7/Section2/sequence1.jpg:
+# 3 candidates
+row7/Section2/sequence2.jpg:
+# 3 candidates
+row7/Section3/sequence1.jpg:
+# 6 candidates
+row7/Section3/sequence2.jpg:
+# 4 candidates
+row7/Section3/sequence3.jpg:
+# 1 candidates
+row7/Section4/sequence1.jpg:
+# 1 candidates
+row7/Section4/sequence2.jpg:
+# 1 candidates
+row7/Section4/sequence3.jpg:

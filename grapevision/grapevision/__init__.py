@@ -1,13 +1,16 @@
-"""grapevision: grape bunch detection and yield counting.
+"""Grape bunch detection and yield counting.
 
-Pipeline stages, each a subpackage:
-    data       catalog of field captures, leakage-free splits, annotation import/export
-    detect     YOLO training and SAHI tiled inference (stage 1: find every bunch)
-    rowfilter  near-row vs. background-row decision (stage 2)
-    quality    "large and full" judgement (stage 3)
-    count      runs the stages and aggregates counts per row/section
-    eval       count and box metrics, threshold tuning on the val split
-    viz        drawing results
+The pipeline runs in stages, one subpackage each:
+
+    data       Catalog of field captures, leakage-free splits, and
+               annotation import/export.
+    detect     YOLO training and SAHI tiled inference (stage 1: find every
+               bunch).
+    rowfilter  Near-row versus background-row decision (stage 2).
+    quality    "Large and full" judgement (stage 3).
+    count      Runs the stages and aggregates counts per row and section.
+    eval       Count and box metrics, threshold tuning on the val split.
+    viz        Drawing results.
 """
 
 from grapevision.types import Box, Detection

@@ -1,4 +1,4 @@
-"""CLI smoke tests: run the scripts as a user would, in a subprocess, against a fake capture."""
+"""CLI smoke tests: runs the scripts in a subprocess on a fake capture."""
 
 import json
 import os
@@ -22,8 +22,10 @@ def _run(script: str, *args: str) -> subprocess.CompletedProcess:
 
 def _config(tmp_path: Path, capture: Path) -> Path:
     cfg = tmp_path / "cfg.yaml"
+    catalog = (tmp_path / "catalog.csv").as_posix()
     cfg.write_text(
-        f"paths:\n  captures: ['{capture.as_posix()}']\n  catalog_csv: '{(tmp_path / 'catalog.csv').as_posix()}'\n"
+        f"paths:\n  captures: ['{capture.as_posix()}']\n"
+        f"  catalog_csv: '{catalog}'\n"
     )
     return cfg
 
@@ -36,11 +38,22 @@ def test_build_catalog_cli(capture, tmp_path):
 
 
 def test_export_dataset_cli(capture, tmp_path):
-    rel_paths = [p.relative_to(capture).as_posix() for p in sorted(capture.rglob("*.jpg"))]
+    rel_paths = [
+        p.relative_to(capture).as_posix()
+        for p in sorted(capture.rglob("*.jpg"))
+    ]
     coco = {
-        "images": [{"id": i, "file_name": rel, "width": 80, "height": 60} for i, rel in enumerate(rel_paths)],
+        "images": [
+            {"id": i, "file_name": rel, "width": 80, "height": 60}
+            for i, rel in enumerate(rel_paths)
+        ],
         "annotations": [
-            {"id": i, "image_id": i, "bbox": [5, 5, 20, 20], "attributes": {"row": "near", "quality": "full"}}
+            {
+                "id": i,
+                "image_id": i,
+                "bbox": [5, 5, 20, 20],
+                "attributes": {"row": "near", "quality": "full"},
+            }
             for i in range(len(rel_paths))
         ],
     }
@@ -65,7 +78,16 @@ def test_export_dataset_cli(capture, tmp_path):
 
 
 def test_export_dataset_cli_reports_missing_files(capture, tmp_path):
-    coco = {"images": [{"id": 1, "file_name": "row9/Section1/sequence1.jpg", "width": 1, "height": 1}]}
+    coco = {
+        "images": [
+            {
+                "id": 1,
+                "file_name": "row9/Section1/sequence1.jpg",
+                "width": 1,
+                "height": 1,
+            }
+        ]
+    }
     (tmp_path / "ann.json").write_text(json.dumps(coco))
     proc = _run(
         "export_dataset.py",

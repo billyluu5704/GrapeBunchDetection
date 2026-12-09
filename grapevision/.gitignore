@@ -1,5 +1,4 @@
 # data and model artifacts
-outputs/
 runs/
 datasets/
 *.pt

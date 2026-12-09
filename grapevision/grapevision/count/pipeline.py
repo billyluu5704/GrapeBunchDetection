@@ -1,4 +1,7 @@
-"""detect -> row filter -> quality -> count, plus per-row/section totals."""
+"""The counting pipeline: detect, row filter, quality, count.
+
+Also totals the counts per row or section.
+"""
 
 from __future__ import annotations
 
@@ -18,28 +21,44 @@ from grapevision.types import Detection
 
 
 class Stage(Protocol):
-    def apply(self, image: Image.Image, detections: list[Detection]) -> None: ...
+    """A pipeline stage that annotates detections in place."""
+
+    def apply(self, image: Image.Image, detections: list[Detection]) -> None:
+        """Sets fields such as `row` or `quality` on each detection."""
+        ...
 
 
 @dataclass
 class ImageResult:
+    """The pipeline's output for one image.
+
+    Attributes:
+        image: Image path.
+        detections: Every detection above the pipeline's threshold.
+    """
+
     image: str
     detections: list[Detection]
 
     @property
     def total(self) -> int:
+        """Number of detections."""
         return len(self.detections)
 
     @property
     def near(self) -> int:
+        """Number of near-row detections."""
         return sum(d.near for d in self.detections)
 
     @property
     def countable(self) -> int:
+        """Number of detections that count toward yield."""
         return sum(d.countable for d in self.detections)
 
 
 class CountingPipeline:
+    """Runs detection, row filtering and quality judgement on images."""
+
     def __init__(
         self,
         detector: Callable[[Image.Image], list[Detection]],
@@ -47,12 +66,28 @@ class CountingPipeline:
         quality: Stage | None = None,
         conf: float = 0.25,
     ):
+        """Sets up the pipeline.
+
+        Args:
+            detector: Callable taking a PIL image and returning detections.
+            row_filter: Row stage; default keeps every detection as near.
+            quality: Quality stage; default accepts every bunch.
+            conf: Detections scoring below this are dropped.
+        """
         self.detector = detector
         self.row_filter = row_filter or KeepAllRowFilter()
         self.quality = quality or AcceptAllQuality()
         self.conf = conf
 
     def run(self, image_path: str | Path) -> ImageResult:
+        """Runs every stage on one image.
+
+        Args:
+            image_path: The image file.
+
+        Returns:
+            The detections, with row and quality filled in.
+        """
         image = load_image(image_path)
         detections = [d for d in self.detector(image) if d.score >= self.conf]
         self.row_filter.apply(image, detections)
@@ -61,7 +96,17 @@ class CountingPipeline:
 
 
 def build_pipeline(cfg: dict[str, Any]) -> CountingPipeline:
-    """Assemble the pipeline from a config dict (see grapevision/default_config.yaml)."""
+    """Assembles the pipeline from a config.
+
+    Args:
+        cfg: Config dict; see grapevision/default_config.yaml.
+
+    Returns:
+        The pipeline.
+
+    Raises:
+        ValueError: If the row filter or quality method is unknown.
+    """
     from grapevision.detect import SahiDetector
 
     det_cfg = cfg["detector"]
@@ -102,12 +147,30 @@ def build_pipeline(cfg: dict[str, Any]) -> CountingPipeline:
 
 
 def aggregate(
-    results: Iterable[ImageResult], records: Iterable[MediaRecord], level: str = "row"
+    results: Iterable[ImageResult],
+    records: Iterable[MediaRecord],
+    level: str = "row",
 ) -> dict[str, dict[str, int]]:
-    """Sum counts per group (row or section). Assumes shots within a group don't overlap; overlapping shots
-    would count the same bunch twice."""
+    """Sums counts per group.
+
+    Assumes shots within a group don't overlap; overlapping shots would count
+    the same bunch twice.
+
+    Args:
+        results: Pipeline output per image.
+        records: Catalog records covering every result's image.
+        level: "row" or "section".
+
+    Returns:
+        Per group key: images, total, near and countable.
+
+    Raises:
+        KeyError: If a result's image is not in `records`.
+    """
     by_path = {str(Path(r.path).resolve()): r for r in records}
-    totals: dict[str, dict[str, int]] = defaultdict(lambda: {"images": 0, "total": 0, "near": 0, "countable": 0})
+    totals: dict[str, dict[str, int]] = defaultdict(
+        lambda: {"images": 0, "total": 0, "near": 0, "countable": 0}
+    )
     for res in results:
         record = by_path.get(str(Path(res.image).resolve()))
         if record is None:

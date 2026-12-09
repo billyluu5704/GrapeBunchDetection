@@ -32,7 +32,7 @@ grapevision/
 │   ├── count/               pipeline wiring and aggregation
 │   ├── eval/                count + box metrics, threshold tuning on val
 │   └── viz/                 annotated output images
-├── scripts/                 build_catalog, export_dataset, train_detector, run_pipeline
+├── scripts/                 command-line tools, by stage (see scripts/README.md)
 ├── tests/                   CPU-only; GPU backends are faked (tests/fakes.py)
 ├── CHANGELOG.md
 └── CONTRIBUTING.md          dev setup, checks, test rules, release process
